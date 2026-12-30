@@ -8,7 +8,7 @@ This matrix tracks verified compatibility across Open Datalogger hardware SKUs, 
 | --- | --- | --- | --- | --- | --- | --- |
 | [`nrf54-lr2021`](../hardware/skus/nrf54-lr2021/rev-1.0/README.md) | `rev-1.0` (V1.0a) | [`firmware/zephyr-nrf54`](../firmware/zephyr-nrf54/docs/rebuild.md) | `0.12.x` (`standard` & `vision`) | `OLP v1` (`0x4F 0x4C`, ver `1`) | [`v1.0.0`](../sdk/schemas/v1/event-manifest.schema.json) | Bench-verified |
 
-## Firmware Profile ↔ Grove Power Rail
+## `nrf54-lr2021` Firmware Profile ↔ Grove Power Rail
 
 | Firmware Profile | `J4` / `J5` Rail Voltage | Supported Peripherals | Safety Constraint |
 | --- | --- | --- | --- |

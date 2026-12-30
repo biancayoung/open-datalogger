@@ -1,19 +1,27 @@
 # Open Datalogger Roadmap
 
-## Phase 1 — Core Platform Foundation (Current)
-- [x] Multi-SKU repository layout (`hardware/`, `firmware/`, `sdk/`, `examples/`, `tests/`)
-- [x] `nrf54-lr2021` `rev-1.0` schematics, bench verification report, and common hardware guides
-- [x] Zephyr firmware (`0.12.x`) with OLP v1, microSD storage, BLE, and LR2021/FLRC incremental mirror
-- [x] Host SDK: JS + Python OLP v1, v1 JSON schemas, Web BLE companion (`en.html` + `index.html`), FLRC sync CLIs, atomic `HostEventStore`
+## Platform & Multi-SKU Ecosystem
 
-## Phase 2 — Power, Field Soak & Enclosure Release
-- [ ] Full current-draw profiling across idle, sensing, Grove inference, SD flush, BLE, and FLRC TX states
-- [ ] CN3165 + XIAO nPM1300 charger coexistence validation across USB, solar, and 803040 LiPo transitions
+### Completed
+- [x] Multi-SKU repository layout (`hardware/`, `firmware/`, `sdk/`, `examples/`, `tests/`)
+- [x] Platform-wide SDK foundation: JS + Python OLP v1, `v1` JSON schemas aligned with Interspecies `observation.schema.json`, and atomic `HostEventStore`
+- [x] Standardized `_sku-template/` and `examples/_template/` with offline CI and security/link audit gates
+
+### Planned
+- [ ] Link and publish independent domain examples (acoustic monitoring, camera-trap, and environmental / habitat sensing) in companion repositories and `examples/`
+- [ ] Additional hardware SKUs contributed via `hardware/skus/_sku-template/` (e.g., ESP32, Linux, LoRaWAN, Wi-Fi, or cellular carriers)
+- [ ] Per-device authentication and multi-transport SDK adapters as new SKUs are added
+
+## `nrf54-lr2021` SKU Milestones
+
+### Completed
+- [x] `rev-1.0` (V1.0a) KiCad schematics, pinout/antenna/battery documentation, and bench verification report
+- [x] `zephyr-nrf54` firmware (`0.12.x`) with OLP v1, microSD storage, unbonded BLE, and LR2021/FLRC incremental mirror
+- [x] BLE Web Companion (`en.html` + `index.html`) and FLRC sync CLIs (`fast_sync.mjs`, `wireless_ble_sync.mjs`)
+
+### Planned
+- [ ] Full current-draw profiling across idle, sensing, Grove edge inference, SD flush, BLE, and FLRC TX states
+- [ ] CN3165 + XIAO nPM1300 charger coexistence validation across USB, solar, and `803040` LiPo transitions
 - [ ] Brownout / sudden power-loss stress testing on FAT32 outbox & manifest atomicity
 - [ ] Publish printable/machinable enclosure CAD (`STEP`/`STL`) under `hardware/skus/nrf54-lr2021/rev-1.0/enclosure/`
-
-## Phase 3 — Ecosystem Examples & Multi-SKU Expansion
-- [ ] Link and publish domain examples (bioacoustics, phenology, camera-trap) in companion repositories and `examples/`
-- [ ] Maximum FLRC throughput benchmark (`>= 1.5 Mbps` target) and obstructed outdoor range characterization
-- [ ] Live LR2021 event-alert packets and per-device radio authentication
-- [ ] Additional hardware SKUs contributed via `hardware/skus/_sku-template/`
+- [ ] Maximum FLRC throughput benchmark (`>= 1.5 Mbps` target), obstructed outdoor range characterization, and live LR2021 event-alert packets

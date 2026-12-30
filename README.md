@@ -23,7 +23,7 @@ Part of the [Seeed × Interspecies](https://github.com/Seeed-Solution/seeed-inte
 
 | Directory | Contents |
 | --- | --- |
-| [`hardware/`](hardware/README.md) | Common electrical/RF/battery specs (`J5` Grove pinout, `ANT1`/`ANT2`/`MHF4` antenna guide, `803040` LiPo guide), `nrf54-lr2021` `rev-1.0` KiCad schematics + V1.0a PDF + bench report, and `_sku-template/` |
+| [`hardware/`](hardware/README.md) | Cross-SKU hardware conventions (`common/`), `nrf54-lr2021` `rev-1.0` schematics + pinout/antenna/803040 battery guides + bench report, and `_sku-template/` |
 | [`firmware/`](firmware/README.md) | `zephyr-nrf54/` clean Zephyr RTOS firmware (`standard` & `vision` profiles), parameterized build scripts, and protocol/hardware/rebuild documentation |
 | [`sdk/`](sdk/README.md) | OLP v1 libraries (`JS` + `Python`), JSON Schemas (`v1`), Web BLE field companion (`en.html` & `index.html`), LR2021/FLRC sync CLIs (`fast_sync.mjs`, `wireless_ble_sync.mjs`), and atomic `HostEventStore` (`event_store.py`) |
 | [`examples/`](examples/README.md) | Standardized 4-file `_template/` for domain application examples |
@@ -39,7 +39,7 @@ Part of the [Seeed × Interspecies](https://github.com/Seeed-Solution/seeed-inte
   - `J5` 5 V boost rail measured at **5.078 V** idle and **5.078 V** (**0.000 V droop**) under active unbonded BLE + FLRC TX.
   - Unbonded wireless BLE Role A (`-45 dBm`, zero USB on Station) + LR2021/FLRC Role B (`-49` to `-56 dBm` bench / `-66 dBm` outdoor) with **0 radio errors** and **100% byte-for-byte CRC32 match**.
 
-## Quick Start
+## Quick Start (`nrf54-lr2021` Reference SKU)
 
 ### 1. Run Offline SDK & Protocol Tests
 

@@ -23,7 +23,7 @@ Open Datalogger 是一个面向野生动物、生态与环境科研的模块化�
 
 | 目录 | 说明 |
 | --- | --- |
-| [`hardware/`](hardware/README.md) | 通用硬件规范（`J5` Grove 引脚与电源隔离、`ANT1`/`ANT2`/`MHF4` 天线指南、`803040` 锂电池电源规范）、`nrf54-lr2021` `rev-1.0` KiCad 原理图 + V1.0a PDF + 实测台架报告，以及 `_sku-template/` 新 SKU 模板 |
+| [`hardware/`](hardware/README.md) | 跨 SKU 硬件规范（`common/`）、`nrf54-lr2021` `rev-1.0` 原理图 + 引脚/天线/803040 电池指南 + 实测台架报告，以及 `_sku-template/` 新 SKU 模板 |
 | [`firmware/`](firmware/README.md) | `zephyr-nrf54/` 干净的 Zephyr RTOS 固件源码（`standard` 与 `vision` 双配置）、参数化构建脚本以及协议/硬件/重建文档 |
 | [`sdk/`](sdk/README.md) | OLP v1 协议库（`JavaScript` + `Python`）、JSON Schema（`v1`）、Web BLE 野外伴侣应用（`en.html` 与 `index.html`）、LR2021/FLRC 同步工具（`fast_sync.mjs`、`wireless_ble_sync.mjs`）以及原子化事件存储（`event_store.py`） |
 | [`examples/`](examples/README.md) | 标准化四文件应用示例模板（`_template/`） |
@@ -39,7 +39,7 @@ Open Datalogger 是一个面向野生动物、生态与环境科研的模块化�
   - `J5` 5 V 升压供电轨空载实测 **5.078 V**，在免配对 BLE + FLRC 无线发射并发负载下实测 **5.078 V（0.000 V 压降）**。
   - 站点端零 USB 免配对 BLE Role A（`-45 dBm`）触发 + 采集端 FLRC Role B（台架 `-49`～`-56 dBm` / 室外 `-66 dBm`）同步，**0 无线错误**，**100% 逐字节与 CRC32 校验一致**。
 
-## 快速开始
+## 快速开始（`nrf54-lr2021` 参考 SKU）
 
 ### 1. 运行离线协议与事件存储测试
 

@@ -10,4 +10,4 @@ When installing the `nrf54-lr2021` rev-1.0 carrier PCB inside a T2000-style weat
 - **Width:** `41.587 mm`
 - **Height (thickness):** `20.999 mm`
 
-See [`hardware/common/power-battery-803040.md`](../../../../common/power-battery-803040.md) for compatible battery dimensions (`803040` protected 1S LiPo pouch) and [`hardware/common/antenna-guide.md`](../../../../common/antenna-guide.md) for `ANT1`/`MHF4` routing clearance.
+See [`power-battery-803040.md`](../power-battery-803040.md) for compatible battery dimensions (`803040` protected 1S LiPo pouch) and [`antenna-guide.md`](../antenna-guide.md) for `ANT1`/`MHF4` routing clearance.

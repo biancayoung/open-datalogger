@@ -8,13 +8,15 @@ Multi-SKU firmware targets for Open Datalogger hardware platforms.
 | --- | --- | --- | --- |
 | [`zephyr-nrf54/`](zephyr-nrf54/docs/rebuild.md) | `nrf54-lr2021` (`rev-1.0`, XIAO nRF54LM20A + Wio-LR2021) | Zephyr RTOS (`west`, Zephyr SDK) | Bench-verified |
 
-## Security & Radio Key Policy
+## Security Policy (All Firmware Targets)
 
-- Each deployment group shares a private 32-byte LR2021/FLRC group key stored locally in `open_logger/.local/lr24.key` (gitignored) or supplied via `OPEN_LOGGER_LR24_KEY`.
-- **Never commit** `.local/`, `*.key`, `build-*/`, or compiled `.hex`/`.bin`/`.elf` images — compiled firmware binaries embed the local group key.
-- Paired Station (Role A) and Collector (Role B) boards must be built with the same `lr24.key` to discover and synchronize over LR2021/FLRC.
+- **Never commit** private radio/device keys (`*.key`, `*.pem`), `.env`, `.local/`, `build-*/`, or compiled `.hex`/`.bin`/`.elf`/`.uf2` firmware binaries.
+- Compiled images may embed local deployment credentials or radio group keys and must always remain local or distributed through private release channels.
 
-## Quick Build (`zephyr-nrf54`)
+## `zephyr-nrf54` (`nrf54-lr2021`) Radio Key & Build Notes
+
+- Paired `nrf54-lr2021` Station (Role A) and Collector (Role B) boards share a private **16-byte** AES-128-CCM LR2021/FLRC group key stored locally in `zephyr-nrf54/open_logger/.local/lr24.key` (gitignored) or supplied via `OPEN_LOGGER_LR24_KEY`.
+- Both boards must be built with the same `lr24.key` to discover and synchronize over LR2021/FLRC.
 
 ```powershell
 # 1. Configure your local Zephyr environment (or pass -UseCurrentEnvironment if already active)

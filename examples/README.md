@@ -6,7 +6,7 @@ Application examples built on top of the Open Datalogger hardware SKUs, firmware
 
 ## Available Examples
 
-Domain-specific examples (such as bioacoustic, phenology, and wildlife camera-trap pipelines) are developed and published in dedicated companion repositories or contributed under `examples/<example-name>/` using the template below.
+Domain-specific examples (such as acoustic monitoring, wildlife camera-trap, and environmental / habitat sensing pipelines) are developed and published in dedicated companion repositories or contributed under `examples/<example-name>/` using the template below.
 
 | Directory | Purpose |
 | --- | --- |
