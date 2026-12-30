@@ -6,8 +6,8 @@ All notable changes to `Seeed-Solution/open-datalogger` are documented in this f
 
 ### Added
 - **Multi-SKU Hardware Architecture (`hardware/`):**
-  - Common electrical, RF, and power guides (`j5-grove-pinout.md`, `antenna-guide.md`, `power-battery-803040.md`).
-  - `nrf54-lr2021` `rev-1.0` (V1.0a) KiCad schematics, 8-page PDF, assembly README, enclosure envelope notes, and verified bench report (5.078 V `J5` rail stability with 0 V droop under active BLE + FLRC TX; `-45 dBm` unbonded BLE and `-49` to `-56 dBm` FLRC RSSI).
+  - Cross-SKU hardware conventions (`hardware/common/README.md`).
+  - `nrf54-lr2021` `rev-1.0` (V1.0a) KiCad schematics, 8-page PDF, module-level BOM (`bom.md`), SKU guides (`j5-grove-pinout.md`, `antenna-guide.md`, `power-battery-803040.md`), assembly README, enclosure envelope notes, and verified bench report (5.078 V `J5` rail stability with 0 V droop under active BLE + FLRC TX; `-45 dBm` unbonded BLE and `-49` to `-56 dBm` FLRC RSSI).
   - `_sku-template/` for contributing additional hardware SKUs.
 - **Zephyr Firmware (`firmware/zephyr-nrf54/`):**
   - Clean `open_logger` Zephyr application sources for `xiao_nrf54lm20a/nrf54lm20a/cpuapp` (`standard` and `vision` profiles).

@@ -5,12 +5,22 @@
 [English](README.md) · [简体中文](README.zh-CN.md) · [兼容性矩阵](docs/compatibility.md) · [路线图](ROADMAP.md) · [贡献指南](CONTRIBUTING.md)
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
+[![CI](https://github.com/biancayoung/open-datalogger/actions/workflows/ci.yml/badge.svg)](https://github.com/biancayoung/open-datalogger/actions/workflows/ci.yml)
 
 Open Datalogger 是一个面向野生动物、生态与环境科研的模块化开源硬件与软件野外数据采集平台。
 
 本平台旨在支持多种硬件 SKU、传感模态与连接方式——覆盖声学监测、视觉相机、环境与生境感知等场景。本仓库承载核心载板设计、固件、通信协议与主机端 SDK，供独立的野外应用示例与社区项目在此基础上构建。
 
 属于 [Seeed × Interspecies](https://github.com/Seeed-Solution/seeed-interspecies) 开源硬件生态。
+
+```mermaid
+flowchart LR
+    S["传感器与边缘模组<br/>(Grove I2C / 声学 / 视觉 / 环境)"] --> D["Open Datalogger 硬件 SKU<br/>(载板 + 主控固件)"]
+    D --> M["本地 microSD 发件箱<br/>(原子清单 + 媒体文件)"]
+    D --> W["无线 / 有线链路<br/>(BLE / LR2021 FLRC / USB / 扩展)"]
+    W --> H["主机端 SDK 与 Web BLE 应用<br/>(OLP v1 + 同步工具)"]
+    H --> A["CRC32 校验归档与示例<br/>(Event Store CSV/JSON)"]
+```
 
 ## 支持的硬件 SKU
 

@@ -6,6 +6,7 @@ Reference carrier board combining the **Seeed Studio XIAO nRF54LM20A** microcont
 
 - [`Open-Datalogger-V1.0a.pdf`](Open-Datalogger-V1.0a.pdf) — 8-page schematic PDF (block diagram, power block, power, XIAO, Wio-LR2021, peripherals).
 - [`kicad/`](kicad/) — Editable KiCad project (`Open Datalogger.kicad_pro`, top-level schematic, and 7 hierarchical sheets).
+- [`bom.md`](bom.md) — Module-level Bill of Materials for assembling a core node or dual-board sync kit.
 - [`j5-grove-pinout.md`](j5-grove-pinout.md) — `J4`/`J5` Grove pinout, `U11` level shifter, and 5 V rail isolation warning.
 - [`antenna-guide.md`](antenna-guide.md) — Carrier `ANT1`/`ANT2` (IPEX1) and XIAO `MHF4` BLE antenna port map.
 - [`power-battery-803040.md`](power-battery-803040.md) — `J3` JST ZH 3-pin battery spec, CN3165 charger limits, and 803040 LiPo fit guide.

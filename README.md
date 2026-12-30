@@ -5,12 +5,22 @@
 [English](README.md) · [简体中文](README.zh-CN.md) · [Compatibility Matrix](docs/compatibility.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
+[![CI](https://github.com/biancayoung/open-datalogger/actions/workflows/ci.yml/badge.svg)](https://github.com/biancayoung/open-datalogger/actions/workflows/ci.yml)
 
 Open Datalogger is an open-source, modular hardware and software platform for field data collection in wildlife, ecological, and environmental research.
 
 Built to support multiple hardware SKUs, sensor modalities, and connectivity options—from acoustic and camera monitoring to environmental and habitat sensing—this repository houses the core board designs, firmware, communication protocols, and host SDKs that independent field examples and community projects build on.
 
 Part of the [Seeed × Interspecies](https://github.com/Seeed-Solution/seeed-interspecies) open hardware ecosystem.
+
+```mermaid
+flowchart LR
+    S["Sensors & Edge Modules<br/>(Grove I2C / Audio / Vision / Env)"] --> D["Open Datalogger SKU<br/>(Carrier PCB + MCU Firmware)"]
+    D --> M["Local microSD Outbox<br/>(Atomic Manifests + Media)"]
+    D --> W["Wireless / Wired Link<br/>(BLE / LR2021 FLRC / USB / Future)"]
+    W --> H["Host SDK & Web BLE App<br/>(OLP v1 + Sync CLIs)"]
+    H --> A["Verified Event Store<br/>(CRC32 CSV/JSON & Examples)"]
+```
 
 ## Supported Hardware SKUs
 
