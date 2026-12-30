@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-title: "Open Datalogger: Multi-SKU Open-Source Hardware, Zephyr Firmware, and SDK for Field Sensing"
+title: "Open Datalogger: Multi-SKU Open-Source Hardware, Firmware, and Host SDK for Field Data Collection"
 message: "If you use Open Datalogger hardware, firmware, or SDK in your research or field deployments, please cite this repository."
 type: software
 license: Apache-2.0

@@ -1,12 +1,23 @@
 # Open Datalogger
 
-**Multi-SKU Open-Source Hardware, Zephyr Firmware, and Host SDK for Field Environmental & Ecological Sensing**
+**Multi-SKU Open-Source Hardware, Firmware, and Host SDK for Field Wildlife, Ecological, and Environmental Data Collection**
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [Compatibility Matrix](docs/compatibility.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 
-Open Datalogger is an open-source modular field datalogging platform built for conservation technology, bioacoustics, phenology, and interspecies research. It pairs low-power edge carrier boards with Zephyr RTOS firmware, the **Open Logger Link Protocol (OLP v1)**, **2.4 GHz LoRa discovery + FLRC high-speed incremental mirroring**, unbonded **Web Bluetooth** control, and a **CRC32-verified atomic event store** compatible with [`Seeed-Solution/Open-Datalogger-For-Interspecies`](https://github.com/Seeed-Solution/Open-Datalogger-For-Interspecies).
+Open Datalogger is an open-source, modular hardware and software platform for field data collection in wildlife, ecological, and environmental research.
+
+Built to support multiple hardware SKUs, sensor modalities, and connectivity options—from acoustic and camera monitoring to environmental and habitat sensing—this repository houses the core board designs, firmware, communication protocols, and host SDKs that independent field examples and community projects build on.
+
+Part of the [Seeed × Interspecies](https://github.com/Seeed-Solution/seeed-interspecies) open hardware ecosystem.
+
+## Supported Hardware SKUs
+
+| SKU | Revision | MCU & Connectivity | Firmware / Protocol | Status | Details |
+| --- | --- | --- | --- | --- | --- |
+| `nrf54-lr2021` | `rev-1.0` (V1.0a) | XIAO nRF54LM20A + Wio-LR2021 (2.4 GHz LoRa/FLRC + BLE 5.x) | Zephyr RTOS (`0.12.x`), OLP v1, unbonded Web BLE, CRC32 event store | Bench-verified | [Hardware](hardware/skus/nrf54-lr2021/rev-1.0/README.md) · [Bench Report](hardware/skus/nrf54-lr2021/rev-1.0/bench-report.md) |
+| `_sku-template` | — | Template for future SKUs (e.g., ESP32, Linux, LoRaWAN, Wi-Fi, cellular) | — | Template | [SKU Template](hardware/skus/_sku-template/README.md) |
 
 ## Repository Layout
 

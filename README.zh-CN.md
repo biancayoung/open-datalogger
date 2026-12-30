@@ -1,12 +1,23 @@
 # Open Datalogger（开源野外记录器）
 
-**面向野外环境与生态监测的多 SKU 开源硬件、Zephyr 固件与主机端 SDK 平台**
+**面向野生动物、生态与环境野外数据采集的多 SKU 开源硬件、固件与主机端 SDK 平台**
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [兼容性矩阵](docs/compatibility.md) · [路线图](ROADMAP.md) · [贡献指南](CONTRIBUTING.md)
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 
-Open Datalogger 是一个面向生态保护技术、生物声学、物候监测与跨物种（Interspecies）研究的模块化开源数据记录平台。平台结合低功耗边缘载板、Zephyr RTOS 固件、**Open Logger Link Protocol (OLP v1)** 协议、**2.4 GHz LoRa 发现 + FLRC 高速增量镜像同步**、免配对 **Web Bluetooth** 控制台以及经过 **CRC32 校验的原子化事件存储（Event Store）**，并与 [`Seeed-Solution/Open-Datalogger-For-Interspecies`](https://github.com/Seeed-Solution/Open-Datalogger-For-Interspecies) 的观测数据 Schema 保持兼容。
+Open Datalogger 是一个面向野生动物、生态与环境科研的模块化开源硬件与软件野外数据采集平台。
+
+本平台旨在支持多种硬件 SKU、传感模态与连接方式——覆盖声学监测、视觉相机、环境与生境感知等场景。本仓库承载核心载板设计、固件、通信协议与主机端 SDK，供独立的野外应用示例与社区项目在此基础上构建。
+
+属于 [Seeed × Interspecies](https://github.com/Seeed-Solution/seeed-interspecies) 开源硬件生态。
+
+## 支持的硬件 SKU
+
+| SKU | 版本 | 主控与无线连接 | 固件 / 协议 | 状态 | 详情 |
+| --- | --- | --- | --- | --- | --- |
+| `nrf54-lr2021` | `rev-1.0` (V1.0a) | XIAO nRF54LM20A + Wio-LR2021（2.4 GHz LoRa/FLRC + BLE 5.x） | Zephyr RTOS（`0.12.x`）、OLP v1、免配对 Web BLE、CRC32 事件存储 | 台架已验证 | [硬件文档](hardware/skus/nrf54-lr2021/rev-1.0/README.md) · [台架报告](hardware/skus/nrf54-lr2021/rev-1.0/bench-report.md) |
+| `_sku-template` | — | 未来新 SKU 模板（如 ESP32、Linux、LoRaWAN、Wi-Fi、蜂窝网络） | — | 模板 | [SKU 模板](hardware/skus/_sku-template/README.md) |
 
 ## 仓库结构
 
