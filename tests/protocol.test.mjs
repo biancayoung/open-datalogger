@@ -2,7 +2,8 @@
 import { OlpClient } from '../sdk/protocol/client.js';
 import {
   crc16, encodeFrame, FrameDecoder, encodeConfig, decodeConfig, decodeSample, parseFileList, fileReadRequest,
-  decodeControl, controlRequest, decodeStorage, decodeTelemetry, CONTROL_SUPPORT, CHARGE_LABEL,
+  decodeControl, controlRequest, decodeStorage, decodeTelemetry, encodeSetTime, decodeTimeState, TYPES,
+  CONTROL_SUPPORT, CHARGE_LABEL,
   DIAGNOSTIC, DIAGNOSTIC_STATUS, diagnosticRequest, decodeDiagnosticResult, decodeDiagnosticStatus,
 } from '../sdk/protocol/olp.js';
 
@@ -271,5 +272,34 @@ wrapClient.pending.set(0, { timer: heldTimer, response: 0x82, type: 0x02, name: 
 equal(await wrapClient.info(), 'wrapped', 'Sequence wrap skips active pending request');
 clearTimeout(heldTimer);
 wrapClient.pending.delete(0);
+
+const timeReq = encodeSetTime(1767080000, 480);
+equal(timeReq.length, 10, 'OLP_SET_TIME request payload is 10 bytes');
+const timeResp = new Uint8Array(20);
+const timeView = new DataView(timeResp.buffer);
+timeResp[0] = 1;
+timeResp[1] = 1;
+timeView.setInt16(2, 480, true);
+timeView.setUint32(4, 15, true);
+timeView.setBigUint64(8, 1767080000n, true);
+timeView.setUint32(16, 250, true);
+const decodedTime = decodeTimeState(timeResp);
+equal(decodedTime.synced, true, 'OLP_TIME_STATE synced flag');
+equal(decodedTime.tzOffsetMin, 480, 'OLP_TIME_STATE timezone offset');
+equal(decodedTime.bootId, 15, 'OLP_TIME_STATE boot_id');
+equal(decodedTime.utcEpochS, 1767080000, 'OLP_TIME_STATE utc_epoch_s');
+equal(decodedTime.uncertaintyMs, 250, 'OLP_TIME_STATE uncertainty_ms');
+
+const timeClient = new OlpClient({
+  write: async f => {
+    const type = f[3];
+    const sequence = new DataView(f.buffer).getUint16(6, true);
+    equal(type, TYPES.setTime, 'OlpClient.setTime sends OLP_SET_TIME (0x17)');
+    timeClient.decoder.push(encodeFrame(TYPES.timeState, sequence, timeResp));
+  },
+});
+const setTimeResult = await timeClient.setTime(1767080000, 480);
+equal(setTimeResult.bootId, 15, 'OlpClient.setTime decodes bootId');
+equal(setTimeResult.synced, true, 'OlpClient.setTime decodes synced');
 
 console.log(`Protocol tests passed: ${passed} assertions`);

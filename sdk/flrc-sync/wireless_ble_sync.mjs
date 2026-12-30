@@ -20,6 +20,8 @@ function parseArgs(argv) {
     collectorSerial: '',
     rateCap: 1,
     downloadLimit: 6,
+    syncTimeOnly: false,
+    skipTimeSync: false,
   };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -27,6 +29,8 @@ function parseArgs(argv) {
     else if (a === '--out-dir') opts.outDir = path.resolve(argv[++i] || opts.outDir);
     else if (a === '--station-ble') opts.stationBle = (argv[++i] || '').trim();
     else if (a === '--collector-serial') opts.collectorSerial = (argv[++i] || '').trim();
+    else if (a === '--sync-time-only') opts.syncTimeOnly = true;
+    else if (a === '--skip-time-sync') opts.skipTimeSync = true;
     else if (a === '--rate-cap') {
       const parsed = Number(argv[++i]);
       assert(Number.isInteger(parsed) && parsed >= 0 && parsed <= 4, '--rate-cap must be an integer 0..4');
@@ -43,8 +47,8 @@ function parseArgs(argv) {
 
 const args = parseArgs(process.argv.slice(2));
 assert(
-  args.collectorPort,
-  'Usage: node wireless_ble_sync.mjs <collectorPort> [--out-dir DIR] [--station-ble MAC] [--rate-cap 0..4] [--protocol-dir DIR] [--collector-serial ID] [--download-limit N]'
+  args.syncTimeOnly || args.collectorPort,
+  'Usage: node wireless_ble_sync.mjs <collectorPort> [--out-dir DIR] [--station-ble MAC] [--rate-cap 0..4] [--protocol-dir DIR] [--collector-serial ID] [--download-limit N] | --sync-time-only [--station-ble MAC]'
 );
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
@@ -148,13 +152,32 @@ async def main():
 asyncio.run(main())
 `;
 
-function connectProc(script, procArgs) {
+function connectProc(script, procArgs, readyToken = '') {
   const proc = spawn('python', ['-B', '-c', script, ...procArgs], {
-    stdio: ['pipe', 'pipe', 'inherit'],
+    stdio: ['pipe', 'pipe', readyToken ? 'pipe' : 'inherit'],
     windowsHide: true,
   });
   const client = new OlpClient({ timeout: 8000, write: bytes => proc.stdin.write(bytes) });
   proc.stdout.on('data', buf => client.decoder.push(new Uint8Array(buf)));
+  if (readyToken) {
+    let errBuf = '';
+    client.ready = new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error(`Timed out waiting for ${readyToken.trim()}`)), 25000);
+      proc.stderr.on('data', chunk => {
+        const text = chunk.toString('utf8');
+        process.stderr.write(text);
+        errBuf += text;
+        if (errBuf.includes(readyToken)) {
+          clearTimeout(timer);
+          resolve();
+        }
+      });
+      proc.once('exit', code => {
+        clearTimeout(timer);
+        reject(new Error(`BLE bridge exited before connecting (code ${code})`));
+      });
+    });
+  }
   client.close = async () => {
     if (proc.exitCode === null) {
       const done = once(proc, 'exit');
@@ -165,22 +188,25 @@ function connectProc(script, procArgs) {
   return client;
 }
 
-const B = connectProc(serBridge, [args.collectorPort, args.collectorSerial]);
+let B = null;
 let collectorBleMac = '';
-try {
-  await sleep(300);
-  const infoB = await B.info();
-  const macMatch = infoB.match(/BLE:\s*([0-9A-Fa-f:]{17})/);
-  if (macMatch) collectorBleMac = macMatch[1].toUpperCase();
-  const sb0 = await B.sync();
-  assert(!sb0.active && sb0.mounted && sb0.delta, `Collector not ready (active=${sb0.active}, mounted=${sb0.mounted})`);
-  console.log(`Collector ${args.collectorPort} ready (BLE=${collectorBleMac || 'unknown'})`);
-} catch (err) {
-  await B.close();
-  throw err;
+if (!args.syncTimeOnly) {
+  B = connectProc(serBridge, [args.collectorPort, args.collectorSerial]);
+  try {
+    await sleep(300);
+    const infoB = await B.info();
+    const macMatch = infoB.match(/BLE:\s*([0-9A-Fa-f:]{17})/);
+    if (macMatch) collectorBleMac = macMatch[1].toUpperCase();
+    const sb0 = await B.sync();
+    assert(!sb0.active && sb0.mounted && sb0.delta, `Collector not ready (active=${sb0.active}, mounted=${sb0.mounted})`);
+    console.log(`Collector ${args.collectorPort} ready (BLE=${collectorBleMac || 'unknown'})`);
+  } catch (err) {
+    await B.close();
+    throw err;
+  }
 }
 
-const A = connectProc(bleBridge, [args.stationBle || 'AUTO', collectorBleMac]);
+const A = connectProc(bleBridge, [args.stationBle || 'AUTO', collectorBleMac], 'BLE_CONNECTED ');
 const owned = new Set();
 
 async function stopAll() {
@@ -191,90 +217,125 @@ async function stopAll() {
 }
 
 try {
-  await sleep(args.stationBle ? 3500 : 7500);
-  try {
-    const v = await A.vision();
-    console.log(`Wireless Station ready · Grove=${v.id || 'present'} frames=${v.frames ?? '?'} latest=${v.filename || 'none'} err=${v.error}`);
-  } catch {
-    console.log('Wireless Station ready over BLE');
-  }
-  const sa0 = await A.sync();
-  assert(!sa0.active && sa0.mounted && sa0.delta, `Wireless Station not ready (active=${sa0.active}, mounted=${sa0.mounted})`);
+  await A.ready;
+  await sleep(300);
 
-  await A.sync(1, -105, 0, false, false, false);
-  owned.add(A);
-  console.log('Station Role A started over unbonded BLE (zero USB on Station)');
-  await sleep(400);
-  const started = performance.now();
-  await B.sync(2, -105, args.rateCap, false, false, false);
-  owned.add(B);
-  console.log(`Collector Role B started on ${args.collectorPort} (rateCap=${args.rateCap})`);
-
-  let lastLog = '';
-  let lastCopied = 0;
-  let finalB = null;
-  const copiedManifests = [];
-  while (performance.now() - started < 180000) {
-    await sleep(1000);
-    const [a, b] = await Promise.all([A.sync(), B.sync()]);
-    const sec = ((performance.now() - started) / 1000).toFixed(1);
-    if (b.copied > lastCopied && b.path) {
-      const base = path.basename(b.path);
-      if (/\.json$/i.test(base) && !copiedManifests.includes(base)) {
-        copiedManifests.push(base);
-      }
-      lastCopied = b.copied;
-    }
-    const line = `wireless-sync ${sec}s phase=${a.phase}/${b.phase} copied=${b.copied} skipped=${b.skipped}/${b.total} bytes=${b.bytes} rssi=${b.rssi}dBm cap=${args.rateCap} path=${b.path}`;
-    if (line !== lastLog) {
-      console.log(line);
-      lastLog = line;
-    }
-    assert(a.phase !== 7 && b.phase !== 7, `Wireless sync failed: errno A/B ${a.error}/${b.error}`);
-    if (!a.active && !b.active) {
-      assert.equal(a.phase, 6, `Unexpected station phase ${a.phase}`);
-      assert.equal(b.phase, 6, `Unexpected collector phase ${b.phase}`);
-      finalB = b;
-      owned.clear();
-      break;
-    }
-  }
-  assert(finalB, 'Wireless sync timed out after 180s');
-
-  const toDownload = copiedManifests.slice(-args.downloadLimit);
-  const pulled = [];
-  for (const name of toDownload) {
+  let bleTime = null;
+  if (!args.skipTimeSync) {
     try {
-      const blob = await B.download(name, undefined, undefined, true);
-      const buf = Buffer.from(await blob.arrayBuffer());
-      fs.writeFileSync(path.join(args.outDir, name), buf);
-      const manifest = JSON.parse(buf.toString('utf8'));
-      const img = manifest.image_filename;
-      if (img) {
-        const ib = await B.download(img, undefined, undefined, true);
-        fs.writeFileSync(path.join(args.outDir, img), Buffer.from(await ib.arrayBuffer()));
-      }
-      pulled.push({ name, image: img || null, crc32: crc32(new Uint8Array(buf)).toString(16).padStart(8, '0') });
-      console.log(`PULLED ${name}${img ? ' + ' + img : ''} -> ${args.outDir}`);
-    } catch (e) {
-      console.log(`WARN could not pull ${name}: ${e.message}`);
+      bleTime = await A.setTime();
+      console.log(`Station UTC clock synced over BLE · boot_id=${bleTime.bootId} utc=${bleTime.utcEpochS} tz=${bleTime.tzOffsetMin}m synced=${bleTime.synced}`);
+    } catch (err) {
+      if (args.syncTimeOnly) throw err;
+      console.log(`WARN BLE OLP_SET_TIME skipped: ${err.message}`);
     }
   }
 
-  console.log('PASS wireless ' + JSON.stringify({
-    total: finalB.total,
-    copied: finalB.copied,
-    skipped: finalB.skipped,
-    bytes: finalB.bytes,
-    reused: finalB.reused,
-    rssi: finalB.rssi,
-    rateCap: args.rateCap,
-    outDir: args.outDir,
-    pulledCount: pulled.length,
-    pulled,
-  }));
+  if (args.syncTimeOnly) {
+    let ctrl = null;
+    try { ctrl = await A.control(); } catch {}
+    console.log('PASS ble-time ' + JSON.stringify({
+      time: bleTime,
+      control: ctrl ? {
+        battery_mv: ctrl.batteryMv,
+        battery_pct: ctrl.batteryPercent,
+        battery_pct_uncalibrated: true,
+        charge_state: ctrl.chargeState,
+      } : null,
+    }));
+  } else {
+    try {
+      const v = await A.vision();
+      console.log(`Wireless Station ready · Grove=${v.id || 'present'} frames=${v.frames ?? '?'} latest=${v.filename || 'none'} err=${v.error}`);
+    } catch {
+      console.log('Wireless Station ready over BLE');
+    }
+    const sa0 = await A.sync();
+    if (sa0.active) {
+      console.log('Station had an active sync session; stopping it first...');
+      await A.sync(0);
+      await sleep(400);
+    }
+    const sa1 = sa0.active ? await A.sync() : sa0;
+    assert(!sa1.active && sa1.mounted && sa1.delta, `Wireless Station not ready (active=${sa1.active}, mounted=${sa1.mounted})`);
+
+    await A.sync(1, -105, 0, false, false, false);
+    owned.add(A);
+    console.log('Station Role A started over unbonded BLE (zero USB on Station)');
+    await sleep(400);
+    const started = performance.now();
+    await B.sync(2, -105, args.rateCap, false, false, false);
+    owned.add(B);
+    console.log(`Collector Role B started on ${args.collectorPort} (rateCap=${args.rateCap}) · BLE silent during FLRC`);
+
+    let lastLog = '';
+    let lastCopied = 0;
+    let finalB = null;
+    const copiedManifests = [];
+    while (performance.now() - started < 600000) {
+      await sleep(1000);
+      // Poll Collector over USB only so Station's 2.4 GHz BLE radio stays quiet during 2.4 GHz FLRC TX.
+      const b = await B.sync();
+      const sec = ((performance.now() - started) / 1000).toFixed(1);
+      if (b.copied > lastCopied && b.path) {
+        const base = path.basename(b.path);
+        if (/\.json$/i.test(base) && !copiedManifests.includes(base)) {
+          copiedManifests.push(base);
+        }
+        lastCopied = b.copied;
+      }
+      const line = `wireless-sync ${sec}s phase=B:${b.phase} copied=${b.copied} skipped=${b.skipped}/${b.total} bytes=${b.bytes} rssi=${b.rssi}dBm cap=${args.rateCap} path=${b.path}`;
+      if (line !== lastLog) {
+        console.log(line);
+        lastLog = line;
+      }
+      assert(b.phase !== 7, `Wireless sync failed on Collector: errno=${b.error}`);
+      if (!b.active) {
+        assert.equal(b.phase, 6, `Unexpected collector phase ${b.phase}`);
+        finalB = b;
+        owned.clear();
+        break;
+      }
+    }
+    assert(finalB, 'Wireless sync timed out after 600s');
+
+    const toDownload = copiedManifests.slice(-args.downloadLimit);
+    const pulled = [];
+    for (const name of toDownload) {
+      try {
+        const blob = await B.download(name, undefined, undefined, true);
+        const buf = Buffer.from(await blob.arrayBuffer());
+        fs.writeFileSync(path.join(args.outDir, name), buf);
+        const manifest = JSON.parse(buf.toString('utf8'));
+        const img = manifest.image_filename;
+        if (img) {
+          const ib = await B.download(img, undefined, undefined, true);
+          fs.writeFileSync(path.join(args.outDir, img), Buffer.from(await ib.arrayBuffer()));
+        }
+        pulled.push({ name, image: img || null, crc32: crc32(new Uint8Array(buf)).toString(16).padStart(8, '0') });
+        console.log(`PULLED ${name}${img ? ' + ' + img : ''} -> ${args.outDir}`);
+      } catch (e) {
+        console.log(`WARN could not pull ${name}: ${e.message}`);
+      }
+    }
+
+    console.log('PASS wireless ' + JSON.stringify({
+      total: finalB.total,
+      copied: finalB.copied,
+      skipped: finalB.skipped,
+      bytes: finalB.bytes,
+      reused: finalB.reused,
+      rssi: finalB.rssi,
+      rateCap: args.rateCap,
+      outDir: args.outDir,
+      bleTimeSynced: Boolean(bleTime && bleTime.synced),
+      stationBootId: bleTime ? bleTime.bootId : null,
+      pulledCount: pulled.length,
+      pulled,
+    }));
+  }
 } finally {
   try { await stopAll(); } finally {
-    await Promise.all([A.close(), B.close()]);
+    await Promise.all([A.close(), B ? B.close() : Promise.resolve()]);
   }
 }

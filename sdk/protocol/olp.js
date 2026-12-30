@@ -5,7 +5,7 @@ export const TYPES = Object.freeze({
   ping: 0x01, info: 0x02, getConfig: 0x03, setConfig: 0x04, sample: 0x05,
   files: 0x06, read: 0x07, getControl: 0x08, setControl: 0x09,
   runDiagnostic: 0x0a, diagnosticStatus: 0x0b, storage: 0x0c, telemetry: 0x0d,
-  vision: 0x10, photo: 0x11, sync: 0x12, mirrorList: 0x13, mirrorRead: 0x14, syncTime: 0x15, syncTiming: 0x95, sdBench: 0x16, sdResult: 0x96,
+  vision: 0x10, photo: 0x11, sync: 0x12, mirrorList: 0x13, mirrorRead: 0x14, syncTime: 0x15, syncTiming: 0x95, sdBench: 0x16, sdResult: 0x96, setTime: 0x17, timeState: 0x97,
   visionResponse: 0x90, photoResponse: 0x91, syncResponse: 0x92,
   pong: 0x81, infoResponse: 0x82, controlState: 0x88,
   configResponse: 0x83, sampleResponse: 0x85, filesResponse: 0x86,
@@ -433,6 +433,31 @@ export function photoChunk(payload, id, offset, total) {
     throw new Error('照片编号或偏移错误');
   }
   return payload.subarray(8);
+}
+
+export function encodeSetTime(utcEpochS, tzOffsetMin = 0) {
+  const epoch = typeof utcEpochS === 'bigint' ? utcEpochS : BigInt(Math.trunc(utcEpochS));
+  if (epoch < 0n) throw new Error('UTC epoch must be non-negative');
+  if (!Number.isInteger(tzOffsetMin) || tzOffsetMin < -720 || tzOffsetMin > 840) {
+    throw new Error('Timezone offset minutes must be in [-720, 840]');
+  }
+  const bytes = new Uint8Array(10);
+  const view = new DataView(bytes.buffer);
+  view.setBigUint64(0, epoch, true);
+  view.setInt16(8, tzOffsetMin, true);
+  return bytes;
+}
+
+export function decodeTimeState(bytes) {
+  const view = blockView(bytes, 20, 1);
+  return {
+    version: bytes[0],
+    synced: !!(bytes[1] & 0x01),
+    tzOffsetMin: view.getInt16(2, true),
+    bootId: view.getUint32(4, true),
+    utcEpochS: Number(view.getBigUint64(8, true)),
+    uncertaintyMs: view.getUint32(16, true),
+  };
 }
 
 export function crc32(bytes) {

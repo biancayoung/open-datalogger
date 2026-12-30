@@ -1,10 +1,10 @@
-import { decodeSdBench, decodeVision, decodeSync, decodeTiming, photoRequest, photoChunk, crc32, FrameDecoder, MAX_FILE_CHUNK, encodeFrame, encodeConfig, decodeConfig, decodeSample, parseFileList, fileReadRequest, decodeControl, controlRequest, diagnosticRequest, decodeDiagnosticStatus, decodeStorage, decodeTelemetry, TYPES } from './olp.js';
+import { decodeSdBench, decodeVision, decodeSync, decodeTiming, encodeSetTime, decodeTimeState, photoRequest, photoChunk, crc32, FrameDecoder, MAX_FILE_CHUNK, encodeFrame, encodeConfig, decodeConfig, decodeSample, parseFileList, fileReadRequest, decodeControl, controlRequest, diagnosticRequest, decodeDiagnosticStatus, decodeStorage, decodeTelemetry, TYPES } from './olp.js';
 
 const REQUEST_NAMES = Object.freeze({
   0x01: 'PING', 0x02: 'GET_INFO', 0x03: 'GET_CONFIG', 0x04: 'SET_CONFIG',
   0x05: 'GET_SAMPLE', 0x06: 'LIST_FILES', 0x07: 'READ_FILE', 0x08: 'GET_CONTROL',
   0x09: 'SET_CONTROL', 0x0a: 'RUN_DIAG', 0x0b: 'GET_DIAG', 0x0c: 'GET_STORAGE',
-  0x0d: 'GET_TELEMETRY', 0x10: 'VISION', 0x11: 'PHOTO', 0x12: 'SYNC', 0x13: 'MIRROR_LIST', 0x14: 'MIRROR_READ', 0x15: 'SYNC_TIME', 0x16: 'SD_BENCH',
+  0x0d: 'GET_TELEMETRY', 0x10: 'VISION', 0x11: 'PHOTO', 0x12: 'SYNC', 0x13: 'MIRROR_LIST', 0x14: 'MIRROR_READ', 0x15: 'SYNC_TIME', 0x16: 'SD_BENCH', 0x17: 'SET_TIME',
 });
 function requestName(type) {
   return REQUEST_NAMES[type] || `OLP_0x${type.toString(16).padStart(2, '0')}`;
@@ -78,6 +78,10 @@ export class OlpClient {
   async files(mirror = false) { return parseFileList(await this.request(mirror ? TYPES.mirrorList : TYPES.files)); }
   async control() { return decodeControl(await this.request(0x08, undefined, 0x88)); }
   async storage() { return decodeStorage(await this.request(TYPES.storage, undefined, TYPES.storageResponse)); }
+  async timeState() { return decodeTimeState(await this.request(TYPES.setTime, undefined, TYPES.timeState)); }
+  async setTime(utcEpochS = Math.floor(Date.now() / 1000), tzOffsetMin = -new Date().getTimezoneOffset()) {
+    return decodeTimeState(await this.request(TYPES.setTime, encodeSetTime(utcEpochS, tzOffsetMin), TYPES.timeState));
+  }
   async setControl(item, value) {
     const timeout = item === 3 ? 6000 : item === 2 ? 4000 : this.timeout;
     return decodeControl(await this.request(0x09, controlRequest(item, value), 0x88, timeout));
