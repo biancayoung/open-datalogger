@@ -1,0 +1,274 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Seeed-Solution/open-datalogger/main/sdk/schemas/v1/event-manifest.schema.json",
+  "title": "Open Datalogger Observation Event Manifest (v1.0.0)",
+  "description": "Versioned, CRC32-verified observation event manifest produced by Open Datalogger firmware and verified by sdk/event-store. Designed to map cleanly to Seeed-Solution/Open-Datalogger-For-Interspecies observation.schema.json.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "event_id",
+    "device_id",
+    "site_id",
+    "boot_id",
+    "firmware_version",
+    "uptime_start_ms",
+    "uptime_end_ms",
+    "duration_ms",
+    "clock_source",
+    "clock_sync_status",
+    "clock_sync_quality",
+    "manifest_crc32"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "event_id": {
+      "type": "string",
+      "pattern": "^[A-Z0-9]{1,12}-BOOT[0-9]{2,}-[0-9]{7,}$",
+      "description": "Deterministic globally unique event identifier (<DEVICE>-BOOT<NN>-<SEQ>)."
+    },
+    "device_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 32
+    },
+    "site_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "boot_id": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "firmware_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "config_version": {
+      "type": ["string", "null"]
+    },
+    "config_crc32": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-fA-F]{8}$"
+    },
+    "model_version": {
+      "type": ["string", "null"]
+    },
+    "model_crc32": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-fA-F]{8}$"
+    },
+    "model_format": {
+      "type": ["string", "null"]
+    },
+    "vela_compiler_version": {
+      "type": ["string", "null"]
+    },
+    "inference_processor": {
+      "type": ["string", "null"]
+    },
+    "inference_firmware_version": {
+      "type": ["string", "null"]
+    },
+    "inference_sequence": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "species_set_version": {
+      "type": ["string", "null"]
+    },
+    "species_class_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "species_predictions": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "required": ["class_id", "confidence"],
+        "properties": {
+          "class_id": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "confidence": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "name": {
+            "type": "string"
+          },
+          "scientific_name": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "preprocessing_version": {
+      "type": ["string", "null"]
+    },
+    "utc_start": {
+      "type": ["string", "null"],
+      "format": "date-time"
+    },
+    "utc_end": {
+      "type": ["string", "null"],
+      "format": "date-time"
+    },
+    "uptime_start_ms": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "uptime_end_ms": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "duration_ms": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "clock_source": {
+      "type": "string",
+      "enum": ["uptime_only", "olp_utc", "rtc", "gnss", "ntp"]
+    },
+    "clock_sync_status": {
+      "type": "string",
+      "enum": ["synced", "unsynchronized"]
+    },
+    "clock_synced_at": {
+      "type": ["string", "null"],
+      "format": "date-time"
+    },
+    "clock_uncertainty_ms": {
+      "type": ["integer", "null"],
+      "minimum": 0
+    },
+    "clock_sync_quality": {
+      "type": "string",
+      "enum": ["synced_high", "synced_degraded", "unsynchronized"]
+    },
+    "noise_floor": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "rms_max": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "peak_max": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "detector_thresholds": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "student_probabilities": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "audio_filename": {
+      "type": ["string", "null"]
+    },
+    "audio_expected_size_bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "audio_actual_size_bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "audio_crc32": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-fA-F]{8}$"
+    },
+    "image_filename": {
+      "type": ["string", "null"]
+    },
+    "image_expected_size_bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "image_actual_size_bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "image_crc32": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-fA-F]{8}$"
+    },
+    "capture_status": {
+      "type": "string"
+    },
+    "audio_status": {
+      "type": "string"
+    },
+    "storage_status": {
+      "type": "string"
+    },
+    "sync_status": {
+      "type": "string"
+    },
+    "ingest_status": {
+      "type": "string",
+      "enum": ["pending", "partial", "verified", "exported", "failed"]
+    },
+    "export_status": {
+      "type": "string"
+    },
+    "dropped_audio_blocks": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "queue_overflow_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "error_code": {
+      "type": "integer"
+    },
+    "manifest_crc32": {
+      "type": "string",
+      "pattern": "^[0-9a-fA-F]{8}$",
+      "description": "IEEE CRC32 hex digest of canonical UTF-8 JSON (sorted keys, compact separators, omitting manifest_crc32 and manifest_size_bytes)."
+    },
+    "manifest_size_bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "interspecies_observation": {
+      "type": ["object", "null"],
+      "description": "Optional bridge block mapping to Seeed-Solution/Open-Datalogger-For-Interspecies observation.schema.json.",
+      "properties": {
+        "modality": {
+          "type": "array",
+          "items": { "type": "string", "enum": ["audio", "image", "video", "environmental", "imu", "rf"] }
+        },
+        "taxon": { "type": "string" },
+        "location": {
+          "type": "object",
+          "properties": {
+            "latitude": { "type": "number", "minimum": -90, "maximum": 90 },
+            "longitude": { "type": "number", "minimum": -180, "maximum": 180 },
+            "altitude_m": { "type": "number" },
+            "precision_m": { "type": "number", "minimum": 0 }
+          }
+        },
+        "license": { "type": "string" }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

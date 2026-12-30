@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
+description: Semtech LR2021 SPI diagnostic probe
+compatible: "seeed,semtech-lr2021"
+include: spi-device.yaml

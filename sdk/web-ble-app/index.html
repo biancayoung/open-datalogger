@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#8FC31F">
+<title>Seeed Open Logger 1.9.0</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon-192.png">
+<link rel="stylesheet" href="../protocol/style.css">
+</head>
+<body class="mobile-app">
+<header class="topbar"><div class="topbar-inner">
+  <div class="brand"><span class="brand-mark">ol</span><div><div class="brand-title">Seeed Open Logger</div><div class="brand-subtitle">FIELD COMPANION</div></div></div>
+  <nav class="topnav" aria-label="页面导航"><a href="#live">实时数据</a><a href="#camera">相机</a><a href="#proximity">同步</a><a href="#device-control">设备控制</a><a href="#settings">采样设置</a><button class="btn small" id="theme" aria-label="切换深色模式">深色模式</button></nav>
+</div></header>
+<main>
+  <section class="heading"><div><div class="eyebrow">OPEN DATALOGGER · FIELD COMPANION</div><h1>野外记录器</h1><p class="lead">手机通过蓝牙查看手势、拍照和设置传输。两台记录器直接同步 SD 卡文件。</p></div><span class="status offline" id="connectionStatus" role="status" aria-live="polite">未连接</span></section>
+  <div class="workspace"><div>
+    <section class="panel" id="connect">
+      <div class="panel-title"><div><div class="eyebrow">设备连接</div><h2>连接记录器</h2></div><span class="tag" id="connectionHint">等待连接</span></div>
+      <p class="hint compact-note">点击「搜索附近蓝牙设备」，在列表中选择 <b>OPen_Data_Logger_main</b>。手机系统已配对的设备也需要在这里连接，才能查看实时数据。</p>
+      <div class="actions"><button class="btn primary" id="connectButton">搜索附近蓝牙设备</button><button class="btn" id="reconnectButton">重连上次设备</button><button class="btn" id="demoButton">预览演示</button><button class="btn" id="disconnectButton" hidden>断开连接</button></div>
+      <p class="hint" id="browserHint" role="status"></p>
+    </section>
+    <section class="panel" id="live">
+      <div class="panel-title"><div><div class="eyebrow">当前状态</div><h2>实时数据</h2></div><span class="tag" id="sampleMode">等待设备</span></div>
+      <div class="metric-grid">
+        <div class="metric"><div class="metric-label">温度</div><div class="metric-value" id="temperature">—<span class="metric-unit">°C</span></div></div>
+        <div class="metric"><div class="metric-label">相对湿度</div><div class="metric-value" id="humidity">—<span class="metric-unit">%RH</span></div></div>
+        <div class="metric"><div class="metric-label">电池电压</div><div class="metric-value" id="batteryVoltage">—<span class="metric-unit">V</span></div></div>
+        <div class="metric"><div class="metric-label">电量估算</div><div class="metric-value" id="batteryPercent">—<span class="metric-unit">%</span></div></div>
+        <div class="metric"><div class="metric-label">充电状态</div><div class="metric-value" id="chargeState">未知</div></div>
+      </div>
+      <p class="hint" id="chargePins">CN3165 状态脚等待读取</p>
+      <p class="hint" id="sampleMeta">连接后自动读取最新采样；不会将未接入的传感器显示为正常。</p>
+    </section>
+    <div id="extensions"></div>
+    <section class="panel" id="device-control">
+      <div class="panel-title"><div><div class="eyebrow">硬件控制</div><h2>设备控制</h2></div><span class="tag" id="powerModeLabel">活动模式</span></div>
+      <div class="field compact-field"><span class="field-label">Grove J5 电压档</span><div class="segmented" id="groveVoltage" role="radiogroup" aria-label="Grove J5 电压档">
+        <label><input type="radio" name="groveVoltage" value="1" disabled><span>3.3 V</span></label>
+        <label><input type="radio" name="groveVoltage" value="2" disabled><span>5 V</span></label>
+      </div></div>
+      
+      <hr class="divider"><h3>运行模式</h3><div class="segmented mode-segmented compact-control">
+        <button class="btn small" data-power="0" id="modeActive">活动 / 退出</button>
+        <button class="btn small" data-power="1" id="modeLow">低功耗</button>
+        <button class="btn small" data-power="2" id="modeUltra">超低功耗</button>
+      </div><p class="hint">低功耗暂停 IMU、麦克风和相机采集；超低功耗再暂停常规采样与 SD 轮询，蓝牙保持可唤醒。</p>
+      <hr class="divider"><h3>可控外设</h3><div class="switch-list">
+        <label class="switch-control"><input type="checkbox" role="switch" id="peripheral3v3" disabled><span class="switch-track"></span><span>外设供电 Device_3V3</span></label>
+        <label class="switch-control"><input type="checkbox" role="switch" id="peripheral5v" disabled><span class="switch-track"></span><span>5 V 升压</span></label>
+        <label class="switch-control"><input type="checkbox" role="switch" id="peripheralSD"><span class="switch-track"></span><span>SD 卡存储</span></label>
+        <label class="switch-control"><input type="checkbox" role="switch" id="peripheralUart"><span class="switch-track"></span><span>Grove UART 使能</span></label>
+        <label class="switch-control"><input type="checkbox" role="switch" id="peripheralLora"><span class="switch-track"></span><span>LoRa 使能</span></label>
+      </div><p class="hint">关闭 5 V 升压会同时关闭外设 3.3 V 和 LoRa。</p>
+      <p class="hint" id="controlSupport">连接设备后读取可用控制项；未验证的硬件操作会保持禁用。</p>
+    </section>
+    <section class="panel" id="settings">
+      <div class="panel-title"><div><div class="eyebrow">记录计划</div><h2>采样设置</h2></div></div>
+      <form id="configForm"><div class="form-grid">
+        <div class="field wide"><label for="deviceName">设备名称</label><input class="input" id="deviceName" maxlength="23" value="Field Node 01" required></div>
+        <div class="field"><label for="sampleSeconds">采样间隔（秒）</label><input class="input" id="sampleSeconds" type="number" min="1" max="86400" value="1" required></div>
+        <div class="field"><label for="liveMs">预览间隔（毫秒）</label><input class="input" id="liveMs" type="number" min="250" max="60000" step="50" value="500" required></div>
+        <label class="switch-control"><input type="checkbox" role="switch" id="logging" checked><span class="switch-track"></span><span>保存采样到 SD 卡</span></label>
+        <label class="switch-control"><input type="checkbox" role="switch" id="demo"><span class="switch-track"></span><span>启用演示数据</span></label>
+      </div><hr class="divider"><div class="actions"><button class="btn primary" id="saveButton" type="submit" disabled>写入设备配置</button><button class="btn" id="readButton" type="button" disabled>读取配置</button></div></form>
+      <p class="hint">设备配置当前保存在 RAM 中，断电后恢复默认值。本机预设按设备分别保存。</p><p class="hint" id="profileStatus" role="status" aria-live="polite">连接设备后读取配置。</p>
+    </section>
+  </div><aside>
+    <section class="panel"><div class="panel-title"><h2>传感器状态</h2><span class="tag">Sensors</span></div><div class="sensor-list">
+      <div class="sensor"><span class="sensor-icon">TH</span><div class="sensor-copy"><div class="sensor-name">温湿度</div><div class="sensor-detail">Grove I²C · 状态由设备采样报告</div></div><span class="tag" id="environmentState">未接入</span></div>
+      <div class="sensor"><span class="sensor-icon">SD</span><div class="sensor-copy"><div class="sensor-name">SD 卡</div><div class="sensor-detail">本地文件存储</div></div><span class="tag" id="storageState">未知</span></div>
+      <div class="sensor"><span class="sensor-icon">I²C</span><div class="sensor-copy"><div class="sensor-name">Grove 供电档</div><div class="sensor-detail">J5</div></div><span class="tag" id="groveState">未知</span></div>
+    </div></section>
+    <section class="panel"><div class="panel-title"><h2>设备日志</h2><button class="btn small" id="clearLog">清空</button></div><div class="log" id="log" role="log" aria-live="polite"><span class="log-line">准备就绪。演示数据会明确标记，不会写入真实采集结果。</span></div><p class="hint">无需配对密码。野外部署前请启用带物理按键确认的 BLE 安全连接。</p></section>
+    <section class="panel"><div class="panel-title"><h2>导出记录</h2></div><p class="hint compact-note">完整 CSV 文件通过 USB 导出。</p><a class="btn" href="../desktop/">打开 USB 上位机</a></section>
+  </aside></div>
+</main>
+<nav class="mobile-dock" aria-label="快速导航"><a href="#live">数据</a><a href="#camera">相机</a><a href="#proximity">同步</a><a href="#device-control">控制</a><a href="#settings">设置</a></nav>
+<footer>Seeed Open Datalogger · 1.9.0 · <a href="https://developer.mozilla.org/en-US/docs/Web/API/Web_Bluetooth_API" target="_blank" rel="noopener">Web Bluetooth 兼容性</a></footer>
+<div class="toast" id="toast" hidden></div>
+<dialog class="control-dialog" id="grove5vDialog" aria-labelledby="grove5vTitle"><h2 id="grove5vTitle">切换 Grove J5 到 5 V？</h2><p>请确认 J4 已隔离且空置，并确认 J5 上的模块支持 5 V。</p><div class="actions compact-actions"><button class="btn" id="cancelGrove5v" autofocus>取消</button><button class="btn primary" id="confirmGrove5v">确认切换</button></div></dialog>
+<dialog class="control-dialog" id="powerDialog"><h2>确认电源模式变更</h2><p id="powerDialogText"></p><p class="hint">进入低功耗后，蓝牙可能断开。请先完成 SD 卡文件导出，并确认重新连接方式。</p><div class="actions"><button class="btn" id="cancelPower">取消</button><button class="btn primary" id="confirmPower">确认切换</button></div></dialog>
+<script type="module" src="./app.js"></script>
+</body></html>
+
+

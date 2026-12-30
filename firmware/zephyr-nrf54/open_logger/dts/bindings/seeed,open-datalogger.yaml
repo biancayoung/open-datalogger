@@ -1,0 +1,41 @@
+description: Open Datalogger carrier V1.0a controls
+compatible: "seeed,open-datalogger"
+include: [base.yaml]
+properties:
+  sd-power-gpios:
+    type: phandle-array
+    required: true
+  sd-detect-gpios:
+    type: phandle-array
+    required: true
+  grove-power-gpios:
+    type: phandle-array
+    required: true
+  grove-enable-gpios:
+    type: phandle-array
+    required: true
+  uart-grove-enable-gpios:
+    type: phandle-array
+    required: true
+  power-5v-gpios:
+    type: phandle-array
+    required: true
+  device-power-gpios:
+    type: phandle-array
+    required: true
+  lora-power-gpios:
+    type: phandle-array
+    required: true
+  lora-reset-gpios:
+    type: phandle-array
+  lora-irq-gpios:
+    type: phandle-array
+  lora-busy-gpios:
+    type: phandle-array
+    required: true
+  charging-gpios:
+    type: phandle-array
+    required: true
+  charge-done-gpios:
+    type: phandle-array
+    required: true

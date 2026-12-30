@@ -1,0 +1,122 @@
+mainmenu "Open Logger Configuration"
+
+# The XIAO defconfig sets this for optional fixed regulators; no such node exists.
+config REGULATOR_FIXED_INIT_PRIORITY
+	default 45
+
+source "Kconfig.zephyr"
+
+menu "Open Logger"
+
+# telemetry.c is always part of the firmware. Keep its hardware dependencies
+# independent from the optional boot self-test.
+config OPEN_LOGGER_LIVE_TELEMETRY
+	bool
+	default y
+	select SENSOR
+	select I2C
+	select AUDIO
+	select AUDIO_DMIC
+	select REGULATOR
+
+config OPEN_LOGGER_AUDIO_START_BLOCKS
+	int "Consecutive 100 ms blocks required for acoustic onset"
+	range 1 10
+	default 2
+
+config OPEN_LOGGER_AUDIO_MIN_START_RMS
+	int "Minimum RMS threshold for acoustic onset"
+	range 1 32768
+	default 120
+
+config OPEN_LOGGER_AUDIO_START_MULTIPLIER
+	int "Noise-floor multiplier for acoustic onset"
+	range 1 16
+	default 4
+
+config OPEN_LOGGER_AUDIO_MIN_END_RMS
+	int "Minimum RMS threshold for acoustic release"
+	range 1 32768
+	default 60
+
+config OPEN_LOGGER_AUDIO_END_MULTIPLIER
+	int "Noise-floor multiplier for acoustic release"
+	range 1 16
+	default 2
+
+config OPEN_LOGGER_AUDIO_HPF
+	bool "Apply 1 kHz high-pass filter before acoustic RMS/peak calculation"
+	default y
+	help
+	  Removes microphone DC bias and attenuates low-frequency wind, HVAC, and
+	  traffic rumble (<1 kHz) while preserving urban bird-call energy (1-7 kHz).
+
+config OPEN_LOGGER_AUDIO_CAPTURE_COOLDOWN_MS
+	int "Minimum milliseconds between acoustic-triggered JPEG captures"
+	range 0 60000
+	default 3000
+
+config OPEN_LOGGER_DIAGNOSTICS
+	bool "Hardware self-test at boot"
+	help
+	  Check IMU sampling, microphone capture, LR2021 version, and SD mount
+	  once during startup, before starting the live capture worker.
+
+config OPEN_LOGGER_GROVE_5V
+	bool "Enable Grove 5 V after the J4 hardware rework"
+	help
+	  Enable on carriers with R23, R24, R27 and R33 removed.
+	  Boot at 3.3 V. The host can then select 5 V for J5.
+
+config OPEN_LOGGER_VISION_BOOT
+	bool "Start the J5 camera at boot on a 5 V capable carrier"
+	depends on OPEN_LOGGER_GROVE_5V
+	help
+	  Only use with the 5 V Vision AI V2 and isolated J4.
+	  Otherwise leave this off and select the Grove mode at runtime.
+
+config OPEN_LOGGER_GROVE_EVENT_TRIGGER
+	bool "Create observation events from Grove species predictions"
+	depends on OPEN_LOGGER_VISION_BOOT
+	help
+	  Use Grove top-1 species predictions for observation events instead of the
+	  logger microphone detector. The logger only stores and transports results.
+
+config OPEN_LOGGER_GROVE_MODEL_VERSION
+	string "Grove model and species registry version"
+	default "vela-smoke-15-v1"
+	depends on OPEN_LOGGER_GROVE_EVENT_TRIGGER
+
+config OPEN_LOGGER_GROVE_MODEL_CLASS_COUNT
+	int "Grove model output class count"
+	default 18
+	depends on OPEN_LOGGER_GROVE_EVENT_TRIGGER
+
+config OPEN_LOGGER_GROVE_VELA_VERSION
+	string "Vela compiler version used for the Grove model"
+	default "5.3.0"
+	depends on OPEN_LOGGER_GROVE_EVENT_TRIGGER
+
+config OPEN_LOGGER_SYNC
+	bool
+	default y
+
+config OL_SYNC_SITE
+	string "SD mirror site"
+	default "SITE_A"
+
+config OL_SYNC_DIR
+	string "SD card mirror directory below /SD:"
+	default "A_MIRROR"
+
+config OL_SYNC_RSSI
+	int "Default LoRa discovery threshold in dBm"
+	range -120 -10
+	default -105
+
+config OL_SYNC_SPREAD
+	int "Maximum LoRa RSSI variation in dB"
+	range 2 60
+	default 12
+
+endmenu

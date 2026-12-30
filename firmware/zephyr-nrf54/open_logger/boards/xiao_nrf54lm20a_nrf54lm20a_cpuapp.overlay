@@ -1,0 +1,142 @@
+/* Open Datalogger carrier V1.0a signal assignment.
+ * Derived from the KiCad schematic; keep changes tied to a hardware revision.
+ */
+#include <zephyr/dt-bindings/gpio/gpio.h>
+#include <zephyr/dt-bindings/i2c/i2c.h>
+&pinctrl {
+	grove_j5_default: grove_j5_default {
+		group1 {
+			psels = <NRF_PSEL(TWIM_SDA, 3, 2)>, <NRF_PSEL(TWIM_SCL, 3, 3)>;
+		};
+	};
+
+	grove_j5_sleep: grove_j5_sleep {
+		group1 {
+			psels = <NRF_PSEL(TWIM_SDA, 3, 2)>, <NRF_PSEL(TWIM_SCL, 3, 3)>;
+			low-power-enable;
+		};
+	};
+
+	sd_spi_default: sd_spi_default {
+		group1 {
+			psels = <NRF_PSEL(SPIM_SCK, 3, 4)>,
+				<NRF_PSEL(SPIM_MOSI, 3, 6)>;
+		};
+		group2 {
+			psels = <NRF_PSEL(SPIM_MISO, 3, 5)>;
+			bias-pull-up;
+		};
+	};
+
+	sd_spi_sleep: sd_spi_sleep {
+		group1 {
+			psels = <NRF_PSEL(SPIM_SCK, 3, 4)>,
+				<NRF_PSEL(SPIM_MOSI, 3, 6)>,
+				<NRF_PSEL(SPIM_MISO, 3, 5)>;
+			low-power-enable;
+		};
+	};
+};
+
+/ {
+	aliases {
+		dmic0 = &pdm20;
+	};
+
+	open_datalogger: open_datalogger {
+		compatible = "seeed,open-datalogger";
+		sd-power-gpios = <&gpio1 0 GPIO_ACTIVE_HIGH>;
+		sd-detect-gpios = <&gpio1 31 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+		grove-power-gpios = <&gpio0 2 GPIO_ACTIVE_HIGH>;
+		grove-enable-gpios = <&gpio0 0 GPIO_ACTIVE_HIGH>;
+		uart-grove-enable-gpios = <&gpio3 9 GPIO_ACTIVE_HIGH>;
+		power-5v-gpios = <&gpio3 1 GPIO_ACTIVE_HIGH>;
+		device-power-gpios = <&gpio0 1 GPIO_ACTIVE_HIGH>;
+		lora-power-gpios = <&gpio0 3 GPIO_ACTIVE_HIGH>;
+		lora-reset-gpios = <&gpio0 4 GPIO_ACTIVE_LOW>;
+		lora-irq-gpios = <&gpio0 5 GPIO_ACTIVE_HIGH>;
+		lora-busy-gpios = <&gpio1 30 GPIO_ACTIVE_HIGH>;
+		charging-gpios = <&gpio3 10 GPIO_ACTIVE_LOW>;
+		charge-done-gpios = <&gpio3 11 GPIO_ACTIVE_LOW>;
+	};
+};
+
+&spi24 {
+	pinctrl-0 = <&sd_spi_default>;
+	pinctrl-1 = <&sd_spi_sleep>;
+	pinctrl-names = "default", "sleep";
+	cs-gpios = <&gpio3 7 GPIO_ACTIVE_LOW>;
+	status = "okay";
+
+	sdhc0: sdhc@0 {
+		compatible = "zephyr,sdhc-spi-slot";
+		reg = <0>;
+		spi-max-frequency = <8000000>; /* SPIM24 transfer ceiling after card identification. */
+		power-delay-ms = <50>;
+		pwr-gpios = <&gpio1 0 GPIO_ACTIVE_HIGH>;
+		/* No cd-gpios here: this driver reads the pin's physical level and the
+		 * socket polarity is unverified. storage.c owns SD_DET via sd-detect-gpios.
+		 */
+		status = "okay";
+
+		sdmmc {
+			compatible = "zephyr,sdmmc-disk";
+			disk-name = "SD";
+			status = "okay";
+		};
+	};
+};
+
+&spi23 {
+	cs-gpios = <&gpio1 29 GPIO_ACTIVE_LOW>;
+	status = "okay";
+
+	lora_probe: lr2021@0 {
+		compatible = "seeed,semtech-lr2021";
+		reg = <0>;
+		spi-max-frequency = <8000000>;
+		status = "okay";
+	};
+};
+
+&pdm20 {
+	status = "okay";
+};
+
+&nfct {
+	status = "disabled";
+};
+
+&ieee802154 {
+	status = "disabled";
+};
+
+/* J5 uses U11 channels 3/4, with D13 as SDA and D14 as SCL. */
+&i2c22 {
+	status = "okay";
+	clock-frequency = <I2C_BITRATE_FAST>;
+	pinctrl-0 = <&grove_j5_default>;
+	pinctrl-1 = <&grove_j5_sleep>;
+	pinctrl-names = "default", "sleep";
+
+	/* Field-tested module speaks the SHT4x protocol (serial command 0x89).
+	 * Only one of the two nodes may be enabled: both sit at 0x44 on the
+	 * same bus. Enable grove_sht3x only after re-identifying a real SHT3x.
+	 */
+	grove_sht3x: sht3xd@44 {
+		compatible = "sensirion,sht3xd";
+		reg = <0x44>;
+		status = "disabled";
+	};
+
+	grove_sht4x: sht4x@44 {
+		compatible = "sensirion,sht4x";
+		reg = <0x44>;
+		repeatability = <2>; /* High repeatability: 0xFD, ~10 ms. */
+		status = "okay";
+	};
+};
+
+&uart21 {
+	status = "okay";
+};

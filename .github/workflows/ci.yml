@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  unit-tests:
+    name: Protocol, Event Store & Schema Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run JavaScript OLP protocol unit tests
+        run: node tests/protocol.test.mjs
+
+      - name: Run Python OLP, event-store, and schema unit tests
+        run: python -B -m unittest discover -s tests -p "test_*.py" -v
+
+  hygiene-and-links:
+    name: Security, Naming & Markdown Link Audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run repository audit (secrets, binaries, COM ports, local markdown links)
+        run: python tests/audit_repo.py

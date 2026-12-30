@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Open Datalogger · English BLE Field Companion</title>
+<style>
+  :root {
+    --bg: #f6f8fa; --card: #ffffff; --ink: #16202a; --muted: #5b6978;
+    --line: #dde3ea; --accent: #5a960d; --accent-soft: #eef7e1;
+    --warn: #b45309; --warn-soft: #fef3c7; --err: #b91c1c; --err-soft: #fee2e2;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.45; }
+  header { background: var(--card); border-bottom: 1px solid var(--line); padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .title { font-weight: 700; font-size: 1.05rem; }
+  .sub { font-size: 0.8rem; color: var(--muted); }
+  .pill { padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; background: var(--line); color: var(--muted); }
+  .pill.ok { background: var(--accent-soft); color: var(--accent); }
+  .pill.busy { background: var(--warn-soft); color: var(--warn); }
+  .pill.err { background: var(--err-soft); color: var(--err); }
+  main { max-width: 780px; margin: 20px auto; padding: 0 16px 40px; display: grid; gap: 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
+  h2 { margin: 0 0 8px; font-size: 1rem; }
+  p.note { margin: 0 0 12px; font-size: 0.88rem; color: var(--muted); }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  button { border: 1px solid var(--line); background: var(--card); color: var(--ink); padding: 9px 14px; border-radius: 8px; font-size: 0.9rem; font-weight: 600; cursor: pointer; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.danger { background: var(--err); border-color: var(--err); color: #fff; }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  select { padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); font-size: 0.9rem; background: var(--card); }
+  .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 10px; margin-top: 10px; }
+  .m { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+  .ml { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+  .mv { font-size: 1.15rem; font-weight: 700; margin-top: 2px; }
+  pre.log { background: #0f172a; color: #e2e8f0; border-radius: 8px; padding: 12px; font-size: 0.8rem; max-height: 220px; overflow: auto; margin: 10px 0 0; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="title">Open Datalogger · BLE Field Companion</div>
+    <div class="sub">English Wireless Control (Unbonded Web Bluetooth · Role A / B FLRC Sync)</div>
+  </div>
+  <span class="pill" id="connPill">Disconnected</span>
+</header>
+
+<main>
+  <section class="card">
+    <h2>1. Connect to Station over Bluetooth (BLE)</h2>
+    <p class="note">Click <b>Connect BLE Device</b> and choose <b>OPen_Data_Logger_main</b>. Do <b>not</b> pair/bond in Windows Bluetooth settings (unbonded BLE avoids needing the physical <code>sw0</code> button inside a sealed case).</p>
+    <div class="row">
+      <button class="primary" id="btnConnect">Connect BLE Device</button>
+      <button id="btnDisconnect" disabled>Disconnect</button>
+      <button id="btnRefresh" disabled>Refresh Status</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>2. Wireless LR2021 / FLRC Sync</h2>
+    <p class="note">Start <b>Role A (Station / Send)</b> here over BLE, then start <b>Role B (Collector / Receive)</b> on the collector (either via USB or a second BLE tab).</p>
+    <div class="row">
+      <label for="rateCap" style="font-size:.88rem;color:var(--muted)">Rate Cap (Role B):</label>
+      <select id="rateCap">
+        <option value="1" selected>Cap 1 — Coded (Recommended with Grove 5V)</option>
+        <option value="0">Cap 0 — Uncapped (Max Speed)</option>
+        <option value="2">Cap 2 — Coded Medium</option>
+        <option value="3">Cap 3 — Fast</option>
+        <option value="4">Cap 4 — Uncoded Max</option>
+      </select>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="primary" id="btnRoleA" disabled>Start Station Send (Role A)</button>
+      <button id="btnRoleB" disabled>Start Collector Receive (Role B)</button>
+      <button class="danger" id="btnStopSync" disabled>Stop Sync</button>
+    </div>
+    <div class="metrics">
+      <div class="m"><div class="ml">Sync Phase</div><div class="mv" id="mPhase">—</div></div>
+      <div class="m"><div class="ml">Copied / Total</div><div class="mv" id="mCopied">—</div></div>
+      <div class="m"><div class="ml">Skipped</div><div class="mv" id="mSkipped">—</div></div>
+      <div class="m"><div class="ml">RSSI</div><div class="mv" id="mRssi">—</div></div>
+      <div class="m"><div class="ml">Current File</div><div class="mv" id="mPath" style="font-size:.85rem;word-break:break-all">—</div></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>3. Live Station &amp; Grove Status</h2>
+    <div class="metrics">
+      <div class="m"><div class="ml">Battery</div><div class="mv" id="mBatt">—</div></div>
+      <div class="m"><div class="ml">Grove ID</div><div class="mv" id="mGroveId">—</div></div>
+      <div class="m"><div class="ml">Inference Frames</div><div class="mv" id="mFrames">—</div></div>
+      <div class="m"><div class="ml">Latest Photo</div><div class="mv" id="mPhoto">—</div></div>
+      <div class="m"><div class="ml">SD Mounted</div><div class="mv" id="mSd">—</div></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="row" style="justify-content:space-between">
+      <h2 style="margin:0">Activity Log</h2>
+      <button id="btnClearLog" style="padding:5px 10px;font-size:.8rem">Clear</button>
+    </div>
+    <pre class="log" id="log">Ready. Open in Chrome or Edge on localhost to use Web Bluetooth.</pre>
+  </section>
+</main>
+
+<script type="module">
+import { SERVICE, RX_CHARACTERISTIC, TX_CHARACTERISTIC, decodeSample } from '../protocol/olp.js';
+import { OlpClient } from '../protocol/client.js';
+
+const $ = id => document.getElementById(id);
+const PHASE_NAME = ['Idle', 'Prepare', 'Discover', 'Handshake', 'Manifest', 'Copying', 'Complete', 'Failed', 'Stopped'];
+
+let device = null;
+let client = null;
+let pollTimer = null;
+
+function log(msg) {
+  const ts = new Date().toLocaleTimeString();
+  $('log').textContent += `\n[${ts}] ${msg}`;
+  $('log').scrollTop = $('log').scrollHeight;
+}
+
+function setConnected(ok, label) {
+  const p = $('connPill');
+  p.textContent = label || (ok ? 'Connected' : 'Disconnected');
+  p.className = 'pill ' + (ok ? 'ok' : '');
+  for (const id of ['btnDisconnect', 'btnRefresh', 'btnRoleA', 'btnRoleB', 'btnStopSync']) {
+    $(id).disabled = !ok;
+  }
+  $('btnConnect').disabled = ok;
+}
+
+async function pollStatus() {
+  if (!client) return;
+  try {
+    const s = await client.sync();
+    $('mPhase').textContent = `${PHASE_NAME[s.phase] || s.phase}${s.active ? ' (Active)' : ''}${s.error ? ' err=' + s.error : ''}`;
+    $('mCopied').textContent = `${s.copied} / ${s.total}`;
+    $('mSkipped').textContent = String(s.skipped);
+    $('mRssi').textContent = s.rssi != null ? `${s.rssi} dBm` : '—';
+    $('mPath').textContent = s.path || '—';
+    $('mSd').textContent = s.mounted ? 'Yes' : 'No';
+  } catch (e) {
+    log('Sync poll error: ' + e.message);
+  }
+  try {
+    const v = await client.vision();
+    $('mGroveId').textContent = v.id || (v.present ? 'Present' : 'None');
+    $('mFrames').textContent = String(v.frames ?? '—');
+    $('mPhoto').textContent = v.filename || (v.photoId ? `#${v.photoId}` : '—');
+  } catch {}
+}
+
+$('btnConnect').onclick = async () => {
+  if (!navigator.bluetooth) {
+    log('ERROR: Web Bluetooth not supported in this browser. Use Chrome or Edge.');
+    return;
+  }
+  try {
+    log('Scanning for BLE devices...');
+    device = await navigator.bluetooth.requestDevice({
+      filters: [{ services: [SERVICE] }, { namePrefix: 'OPen_Data_Logger' }],
+      optionalServices: [SERVICE],
+    });
+    device.addEventListener('gattserverdisconnected', () => {
+      log('BLE device disconnected.');
+      clearInterval(pollTimer);
+      client = null;
+      setConnected(false, 'Disconnected');
+    });
+    const server = await device.gatt.connect();
+    const svc = await server.getPrimaryService(SERVICE);
+    const rx = await svc.getCharacteristic(RX_CHARACTERISTIC);
+    const tx = await svc.getCharacteristic(TX_CHARACTERISTIC);
+
+    let writeChain = Promise.resolve();
+    const writeChunked = bytes => {
+      const result = writeChain.then(() => rx.writeValueWithResponse(bytes));
+      writeChain = result.catch(() => {});
+      return result;
+    };
+
+    client = new OlpClient({ timeout: 6000, write: writeChunked });
+    client.onSample = raw => {
+      try {
+        const s = decodeSample(raw);
+        if (s.batteryVoltage != null) $('mBatt').textContent = `${s.batteryVoltage.toFixed(2)} V (${s.batteryPercent ?? '?'}%)`;
+      } catch {}
+    };
+    await tx.startNotifications();
+    tx.addEventListener('characteristicvaluechanged', ev => {
+      const dv = ev.target.value;
+      client.decoder.push(new Uint8Array(dv.buffer, dv.byteOffset, dv.byteLength));
+    });
+
+    setConnected(true, `BLE: ${device.name || 'Connected'}`);
+    log(`Connected to ${device.name || 'Open Datalogger'} over BLE!`);
+    await pollStatus();
+    pollTimer = setInterval(pollStatus, 2000);
+  } catch (e) {
+    log('Connect failed: ' + e.message);
+  }
+};
+
+$('btnDisconnect').onclick = () => {
+  clearInterval(pollTimer);
+  if (device && device.gatt.connected) device.gatt.disconnect();
+  client = null;
+  setConnected(false, 'Disconnected');
+};
+
+$('btnRefresh').onclick = pollStatus;
+
+$('btnRoleA').onclick = async () => {
+  if (!client) return;
+  try {
+    log('Starting Station Send (Role A) over BLE...');
+    await client.sync(1, -105, 0, false, false, false);
+    log('Role A started! Now trigger Role B on the collector.');
+    await pollStatus();
+  } catch (e) {
+    log('Role A failed: ' + e.message);
+  }
+};
+
+$('btnRoleB').onclick = async () => {
+  if (!client) return;
+  try {
+    const cap = Number($('rateCap').value) || 0;
+    log(`Starting Collector Receive (Role B, cap=${cap}) over BLE...`);
+    await client.sync(2, -105, cap, false, false, false);
+    log('Role B started!');
+    await pollStatus();
+  } catch (e) {
+    log('Role B failed: ' + e.message);
+  }
+};
+
+$('btnStopSync').onclick = async () => {
+  if (!client) return;
+  try {
+    await client.sync(0);
+    log('Sync stopped.');
+    await pollStatus();
+  } catch (e) {
+    log('Stop failed: ' + e.message);
+  }
+};
+
+$('btnClearLog').onclick = () => { $('log').textContent = 'Log cleared.'; };
+</script>
+</body>
+</html>

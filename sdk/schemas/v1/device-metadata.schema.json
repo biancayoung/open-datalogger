@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Seeed-Solution/open-datalogger/main/sdk/schemas/v1/device-metadata.schema.json",
+  "title": "Open Datalogger Device & Deployment Metadata (v1.0.0)",
+  "description": "Hardware, firmware, sensor, antenna, and site deployment metadata for an Open Datalogger node.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "device_id",
+    "sku",
+    "hardware_revision",
+    "firmware_version",
+    "site_id"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "device_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 32
+    },
+    "role": {
+      "type": "string",
+      "enum": ["station", "collector", "gateway"]
+    },
+    "sku": {
+      "type": "string",
+      "description": "Hardware SKU directory identifier (e.g., nrf54-lr2021)."
+    },
+    "hardware_revision": {
+      "type": "string",
+      "description": "Carrier revision identifier (e.g., rev-1.0)."
+    },
+    "firmware_version": {
+      "type": "string"
+    },
+    "firmware_profile": {
+      "type": "string",
+      "enum": ["standard", "vision", "custom"]
+    },
+    "site_id": {
+      "type": "string"
+    },
+    "deployed_at_utc": {
+      "type": ["string", "null"],
+      "format": "date-time"
+    },
+    "location": {
+      "type": "object",
+      "properties": {
+        "latitude": { "type": "number", "minimum": -90, "maximum": 90 },
+        "longitude": { "type": "number", "minimum": -180, "maximum": 180 },
+        "altitude_m": { "type": "number" },
+        "privacy_masked": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "antennas": {
+      "type": "object",
+      "properties": {
+        "ant1_2g4": { "type": "string" },
+        "ant2_subghz": { "type": ["string", "null"] },
+        "xiao_mhf4_ble": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "power": {
+      "type": "object",
+      "properties": {
+        "battery_model": { "type": "string" },
+        "capacity_mah": { "type": "integer", "minimum": 0 },
+        "solar_panel_w": { "type": "number", "minimum": 0 },
+        "grove_rail_voltage": { "type": "number", "enum": [3.3, 5.0] }
+      },
+      "additionalProperties": true
+    },
+    "sensors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["port", "model"],
+        "properties": {
+          "port": { "type": "string" },
+          "model": { "type": "string" },
+          "bus": { "type": "string" },
+          "address": { "type": "string" }
+        },
+        "additionalProperties": true
+      }
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true
+}

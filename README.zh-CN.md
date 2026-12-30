@@ -1,0 +1,68 @@
+# Open Datalogger（开源野外记录器）
+
+**面向野外环境与生态监测的多 SKU 开源硬件、Zephyr 固件与主机端 SDK 平台**
+
+[English](README.md) · [简体中文](README.zh-CN.md) · [兼容性矩阵](docs/compatibility.md) · [路线图](ROADMAP.md) · [贡献指南](CONTRIBUTING.md)
+
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
+
+Open Datalogger 是一个面向生态保护技术、生物声学、物候监测与跨物种（Interspecies）研究的模块化开源数据记录平台。平台结合低功耗边缘载板、Zephyr RTOS 固件、**Open Logger Link Protocol (OLP v1)** 协议、**2.4 GHz LoRa 发现 + FLRC 高速增量镜像同步**、免配对 **Web Bluetooth** 控制台以及经过 **CRC32 校验的原子化事件存储（Event Store）**，并与 [`Seeed-Solution/Open-Datalogger-For-Interspecies`](https://github.com/Seeed-Solution/Open-Datalogger-For-Interspecies) 的观测数据 Schema 保持兼容。
+
+## 仓库结构
+
+| 目录 | 说明 |
+| --- | --- |
+| [`hardware/`](hardware/README.md) | 通用硬件规范（`J5` Grove 引脚与电源隔离、`ANT1`/`ANT2`/`MHF4` 天线指南、`803040` 锂电池电源规范）、`nrf54-lr2021` `rev-1.0` KiCad 原理图 + V1.0a PDF + 实测台架报告，以及 `_sku-template/` 新 SKU 模板 |
+| [`firmware/`](firmware/README.md) | `zephyr-nrf54/` 干净的 Zephyr RTOS 固件源码（`standard` 与 `vision` 双配置）、参数化构建脚本以及协议/硬件/重建文档 |
+| [`sdk/`](sdk/README.md) | OLP v1 协议库（`JavaScript` + `Python`）、JSON Schema（`v1`）、Web BLE 野外伴侣应用（`en.html` 与 `index.html`）、LR2021/FLRC 同步工具（`fast_sync.mjs`、`wireless_ble_sync.mjs`）以及原子化事件存储（`event_store.py`） |
+| [`examples/`](examples/README.md) | 标准化四文件应用示例模板（`_template/`） |
+| [`tests/`](tests/) | 离线协议、事件存储与 Schema 单元测试（无需连接真实串口） |
+| [`docs/compatibility.md`](docs/compatibility.md) | 硬件 SKU ↔ 固件 ↔ SDK ↔ Schema 兼容性矩阵 |
+
+## 已验证参考 SKU：`nrf54-lr2021`（`rev-1.0`）
+
+- **主控与蓝牙：** Seeed Studio XIAO nRF54LM20A（`xiao_nrf54lm20a/nrf54lm20a/cpuapp`），板载 `nPM1300` 电源管理芯片，独立 `MHF4` 2.4 GHz BLE 天线口。
+- **高速无线镜像：** Wio-LR2021（独立 `SPI23`），左侧载板 `ANT1` 负责 2.4 GHz LoRa 发现与 FLRC 增量文件同步。
+- **存储与扩展：** 独立 microSD（`SPI24`，禁止自动格式化以保护野外数据），`J4` 3.3 V Grove I²C，`J5` 可切换 3.3 V / 5 V Grove I²C（`0x62` @ 400 kHz）。
+- **台架实测摘要**（详见[台架报告](hardware/skus/nrf54-lr2021/rev-1.0/bench-report.md)）：
+  - `J5` 5 V 升压供电轨空载实测 **5.078 V**，在免配对 BLE + FLRC 无线发射并发负载下实测 **5.078 V（0.000 V 压降）**。
+  - 站点端零 USB 免配对 BLE Role A（`-45 dBm`）触发 + 采集端 FLRC Role B（台架 `-49`～`-56 dBm` / 室外 `-66 dBm`）同步，**0 无线错误**，**100% 逐字节与 CRC32 校验一致**。
+
+## 快速开始
+
+### 1. 运行离线协议与事件存储测试
+
+```bash
+node tests/protocol.test.mjs
+python -m unittest discover -s tests -p "test_*.py" -v
+```
+
+### 2. 启动 Web BLE 野外伴侣应用
+
+```bash
+python -m http.server 8080 --directory sdk
+# 使用 Chrome 或 Edge 打开 http://localhost:8080/web-ble-app/en.html 或 index.html
+```
+
+### 3. 执行无线 BLE + FLRC 同步与原子化事件归档
+
+```bash
+# 站点端纯无线 BLE Role A（零 USB）-> 采集端 USB Role B
+node sdk/flrc-sync/wireless_ble_sync.mjs <COLLECTOR_PORT> --out-dir ./synced-events --rate-cap 1
+
+# 校验清单与媒体 CRC32 并导出 CSV/JSON
+python sdk/event-store/event_store.py --source-dir ./synced-events --store-dir ./archive
+```
+
+### 4. 构建 Zephyr 固件（`nrf54-lr2021`）
+
+```powershell
+. .\firmware\zephyr-nrf54\tools\zephyr-env.ps1
+.\firmware\zephyr-nrf54\tools\build-firmware.ps1 -Profile standard
+```
+
+> **安全提示：** 切勿提交 `.env`、`lr24.key`、`.local/`、`build-*/` 或编译生成的 `.hex`/`.bin`/`.elf` 固件文件——编译产物内嵌本地私有无线组密钥。
+
+## 许可证与引用
+
+本项目采用 [Apache License 2.0](LICENSE) 开源许可。若在科研或野外监测中使用本平台，请参考 [`CITATION.cff`](CITATION.cff) 进行引用。

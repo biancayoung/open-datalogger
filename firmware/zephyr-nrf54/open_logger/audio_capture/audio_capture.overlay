@@ -1,0 +1,17 @@
+/ {
+	aliases {
+		dmic0 = &pdm20;
+	};
+};
+
+&pdm20 {
+	status = "okay";
+};
+
+&nfct {
+	status = "disabled";
+};
+
+&ieee802154 {
+	status = "disabled";
+};
