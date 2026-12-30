@@ -21,4 +21,4 @@ All notable changes to `Seeed-Solution/open-datalogger` are documented in this f
 - **Examples, Testing & Governance:**
   - Standardized `examples/_template/` (`README.md`, `hardware.md`, `dataset.md`, `results.md`).
   - Offline unit tests (`tests/`) and GitHub Actions CI workflow (`.github/workflows/ci.yml`).
-  - Bilingual root README (`README.md`, `README.zh-CN.md`), `docs/compatibility.md`, `LICENSE` (Apache-2.0), `CONTRIBUTING.md`, `CITATION.cff`, and `ROADMAP.md`.
+  - Bilingual root README (`README.md`, `README.zh-CN.md`), `docs/compatibility.md`, `LICENSE` (Apache-2.0), `CONTRIBUTING.md`, and `CITATION.cff`.

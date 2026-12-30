@@ -2,7 +2,7 @@
 
 **面向野生动物、生态与环境野外数据采集的多 SKU 开源硬件、固件与主机端 SDK 平台**
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [兼容性矩阵](docs/compatibility.md) · [路线图](ROADMAP.md) · [贡献指南](CONTRIBUTING.md)
+[English](README.md) · [简体中文](README.zh-CN.md) · [兼容性矩阵](docs/compatibility.md) · [贡献指南](CONTRIBUTING.md)
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 [![CI](https://github.com/biancayoung/open-datalogger/actions/workflows/ci.yml/badge.svg)](https://github.com/biancayoung/open-datalogger/actions/workflows/ci.yml)

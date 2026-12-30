@@ -2,7 +2,7 @@
 
 **Multi-SKU Open-Source Hardware, Firmware, and Host SDK for Field Wildlife, Ecological, and Environmental Data Collection**
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [Compatibility Matrix](docs/compatibility.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
+[English](README.md) · [简体中文](README.zh-CN.md) · [Compatibility Matrix](docs/compatibility.md) · [Contributing](CONTRIBUTING.md)
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 [![CI](https://github.com/biancayoung/open-datalogger/actions/workflows/ci.yml/badge.svg)](https://github.com/biancayoung/open-datalogger/actions/workflows/ci.yml)
