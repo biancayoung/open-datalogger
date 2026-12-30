@@ -17,6 +17,7 @@ function parseArgs(argv) {
     protocolDir: '',
     outDir: path.resolve(process.cwd(), 'synced-events'),
     stationBle: '',
+    excludeBle: '',
     collectorSerial: '',
     rateCap: 1,
     downloadLimit: 6,
@@ -28,6 +29,7 @@ function parseArgs(argv) {
     if (a === '--protocol-dir') opts.protocolDir = argv[++i] || '';
     else if (a === '--out-dir') opts.outDir = path.resolve(argv[++i] || opts.outDir);
     else if (a === '--station-ble') opts.stationBle = (argv[++i] || '').trim();
+    else if (a === '--exclude-ble') opts.excludeBle = (argv[++i] || '').trim().toUpperCase();
     else if (a === '--collector-serial') opts.collectorSerial = (argv[++i] || '').trim();
     else if (a === '--sync-time-only') opts.syncTimeOnly = true;
     else if (a === '--skip-time-sync') opts.skipTimeSync = true;
@@ -189,20 +191,26 @@ function connectProc(script, procArgs, readyToken = '') {
 }
 
 let B = null;
-let collectorBleMac = '';
-if (!args.syncTimeOnly) {
+let collectorBleMac = args.excludeBle || '';
+if (args.collectorPort) {
   B = connectProc(serBridge, [args.collectorPort, args.collectorSerial]);
   try {
     await sleep(300);
     const infoB = await B.info();
     const macMatch = infoB.match(/BLE:\s*([0-9A-Fa-f:]{17})/);
     if (macMatch) collectorBleMac = macMatch[1].toUpperCase();
-    const sb0 = await B.sync();
-    assert(!sb0.active && sb0.mounted && sb0.delta, `Collector not ready (active=${sb0.active}, mounted=${sb0.mounted})`);
-    console.log(`Collector ${args.collectorPort} ready (BLE=${collectorBleMac || 'unknown'})`);
+    if (!args.syncTimeOnly) {
+      const sb0 = await B.sync();
+      assert(!sb0.active && sb0.mounted && sb0.delta, `Collector not ready (active=${sb0.active}, mounted=${sb0.mounted})`);
+      console.log(`Collector ${args.collectorPort} ready (BLE=${collectorBleMac || 'unknown'})`);
+    } else {
+      await B.close();
+      B = null;
+    }
   } catch (err) {
-    await B.close();
-    throw err;
+    if (B) await B.close();
+    if (!args.syncTimeOnly) throw err;
+    B = null;
   }
 }
 
